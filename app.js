@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const { createUser, login } = require('./controllers/users');
 const auth = require('./middleware/auth');
 const usersRoutes = require('./routes/users');
+const quizzesRoutes = require('./routes/quizzes');
 const NotFoundError = require('./errors/not-found-err');
 const { validateUser, validateLogin } = require('./middleware/validation');
 
@@ -18,6 +19,7 @@ app.use(express.json());
 app.post('/signin', validateLogin, login);
 app.post('/signup', validateUser, createUser);
 app.use('/users', auth, usersRoutes);
+app.use('/quizzes', auth, quizzesRoutes);
 app.use('/', () => {
   throw new NotFoundError('Recurso solicitado no encontrado');
 });

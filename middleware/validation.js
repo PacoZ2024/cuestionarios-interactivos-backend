@@ -1,12 +1,4 @@
 const { celebrate, Joi } = require('celebrate');
-const validator = require('validator');
-
-function validateURL(value, helpers) {
-  if (validator.isURL(value)) {
-    return value;
-  }
-  return helpers.error('string.uri');
-}
 
 const validateLogin = celebrate({
   body: Joi.object().keys({
@@ -23,28 +15,37 @@ const validateUser = celebrate({
   }),
 });
 
-const validateArticleId = celebrate({
+const validateQuizId = celebrate({
   params: Joi.object().keys({
-    articleId: Joi.string().required().hex().length(24),
+    quizId: Joi.string().required().hex().length(24),
   }),
 });
 
-const validateArticle = celebrate({
+const optionsSchema = Joi.array()
+  .items(Joi.string().required())
+  .min(2)
+  .max(4)
+  .required();
+
+const validateQuiz = celebrate({
   body: Joi.object().keys({
-    keyword: Joi.string().required(),
     title: Joi.string().required(),
-    description: Joi.string().required(),
-    publishedAt: Joi.string().required(),
-    source: Joi.string().required(),
-    url: Joi.string().required().custom(validateURL),
-    urlToImage: Joi.string().required().custom(validateURL),
-    isSaved: Joi.string().required(),
+    questions: Joi.array()
+      .items(
+        Joi.object().keys({
+          questionText: Joi.string().required(),
+          options: optionsSchema,
+          correctAnswer: Joi.number().integer().min(0).max(3).required(),
+        }),
+      )
+      .min(1)
+      .required(),
   }),
 });
 
 module.exports = {
   validateUser,
   validateLogin,
-  validateArticle,
-  validateArticleId,
+  validateQuiz,
+  validateQuizId,
 };
